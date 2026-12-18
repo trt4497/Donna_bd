@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>只為我們而記的星空</title>
+<meta name="claude:search" content="生日禮物網頁。深色星空畫面，輸入刮刮卡編號後會解鎖一段回憶與話語，並在天空點亮一顆星，20 顆星排成愛心，集滿後愛心中間浮現完整祝福。附背景音樂。類似互動式星空日記或回憶牆。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#05060f;--ink:#eef1ff;--dim:#9aa3c7;--gold:#ffe9a8;--glow:#9fc3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 120%,#1a1f4a 0%,var(--bg) 60%);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#sky{position:fixed;inset:0}
+.star{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;cursor:pointer;padding:0}
+.star::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px var(--gold),0 0 30px 10px rgba(159,195,255,.6);animation:tw 3s ease-in-out infinite}
+.star.born::after{animation:born 2.2s ease-out}
+.star span{position:absolute;top:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(9px,2.4vw,11px);letter-spacing:.04em;color:#cfd8ff;opacity:0;transition:opacity 2s;pointer-events:none}
+.star.lab span{opacity:.42}
+body.done .star.lab span{opacity:0}
+@keyframes tw{50%{transform:scale(.7);opacity:.75}}
+@keyframes born{0%{transform:scale(0);opacity:0}30%{transform:scale(6);opacity:1}100%{transform:scale(1)}}
+header{position:fixed;top:0;left:0;right:0;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 0;pointer-events:none}
+h1{margin:0;font-weight:300;letter-spacing:.3em;font-size:clamp(20px,4vw,32px);text-shadow:0 0 18px var(--glow)}
+header p{margin:8px 0 0;color:var(--dim);font-size:14px}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+#panel .row{display:inline-flex;gap:8px;max-width:100%}
+input{width:min(60vw,240px);padding:12px 16px;border-radius:999px;border:1px solid #3a4280;background:rgba(10,12,35,.7);color:var(--ink);font-size:16px;text-align:center;letter-spacing:.2em;outline:none}
+input:focus{border-color:var(--glow);box-shadow:0 0 14px rgba(159,195,255,.5)}
+button.go{padding:12px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#8fb5ff,#c9a7ff);color:#0a0c23;font-weight:700;font-size:15px;cursor:pointer}
+#msg{min-height:22px;margin-top:10px;font-size:14px;color:var(--dim)}
+#count{margin-top:2px;font-size:13px;color:var(--gold);letter-spacing:.15em}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,4,12,.75);backdrop-filter:blur(4px);z-index:5}
+#modal.on{display:flex}
+.card{width:min(94vw,460px);max-height:90vh;overflow:auto;background:linear-gradient(160deg,#141a45,#0b0e2a);border:1px solid #3a4280;border-radius:20px;padding:20px;box-shadow:0 0 50px rgba(120,150,255,.35)}
+.media{width:100%;aspect-ratio:4/3;border-radius:12px;border:1px dashed #4a54a0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px;text-align:center;overflow:hidden;background:rgba(255,255,255,.03)}
+.media img,.media video{width:100%;height:100%;object-fit:cover}
+.media.has{aspect-ratio:auto;border:0;background:none}.media.has img,.media.has video{height:auto;max-height:55vh;object-fit:contain;border-radius:12px}
+.card small{display:block;margin-top:14px;color:var(--gold);letter-spacing:.15em}
+.card h2{margin:4px 0 8px;font-weight:500;font-size:22px}
+.card p{margin:0;line-height:1.9;color:#d8defa;white-space:pre-line}
+.close{display:block;margin:18px auto 0;padding:10px 26px;border-radius:999px;border:1px solid #5a66b8;background:none;color:var(--ink);cursor:pointer;font-size:15px}
+#finale{position:fixed;opacity:0;pointer-events:none;transition:opacity 3s;text-align:center;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#finale.on{opacity:1;pointer-events:auto;cursor:pointer}
+#finale.scroll{align-items:flex-start;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+#finale p{margin:0;line-height:1.7;color:#e6ebff;white-space:pre-line;text-shadow:0 0 12px #000,0 0 18px rgba(159,195,255,.5)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="sky"></div>
+<header><h1>只為我們而記的星空</h1></header>
+<button id="mute" aria-label="音樂開關" style="position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:6;width:40px;height:40px;border-radius:50%;border:1px solid #3a4280;background:rgba(10,12,35,.7);color:#eef1ff;font-size:18px;cursor:pointer;display:none">♪</button>
+<button id="reset" aria-label="重整" style="position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:6;min-width:40px;height:40px;padding:0 12px;border-radius:20px;border:1px solid #3a4280;background:rgba(10,12,35,.7);color:#eef1ff;font-size:14px;cursor:pointer">↻</button>
+<div id="finale"><p></p></div>
+<div id="panel">
+  <div class="row"><input id="code" placeholder="喚醒一顆星" autocomplete="off" inputmode="text"><button class="go" id="go">點亮</button></div>
+  <div id="msg"></div><div id="count"></div>
+</div>
+<div id="modal"><div class="card">
+  <div class="media" id="media"></div>
+  <h2 id="mtitle"></h2><p id="mtext"></p>
+  <button class="close" id="closeBtn">收下這顆星</button>
+</div></div>
+
+<script>
+/* ============ 內容設定區（之後主要改這裡） ============
+ code：刮刮卡編號（不分大小寫）
+ media：照片或影片網址，例如 {type:"image",src:"photo1.jpg"}；留空則顯示「放照片/影片」的框
+ FINALE：20 顆全部點亮後，顯示在愛心正中間的最終祝福（約 500 字） */
+const FINALE = "生日快樂。\n\n這一整片天空，都是我們一起走過的日子。每一顆星星，都是一個我想一直記得的瞬間：有你笑得很開心的時候，也有你覺得好累、好想停下來的時候。\n\n我想告訴你，那些低潮真的都會過去。你不需要每天都很亮，也不需要一直很堅強。星星有時候被雲遮住，不代表它消失了，它只是在等天氣放晴。而我會在這裡，陪你一起抬頭等。\n\n謝謝你出現在我的生活裡，讓平凡的日子也有了值得紀念的光。我喜歡和你一起看星星，更喜歡看星星時，你眼睛裡發亮的樣子。\n\n不管之後遇到什麼，記得回到這裡看看：你被很多很多的愛包圍著，包括我。你做得已經很好了，真的。慢慢來，我一直都在。\n\n希望未來的每一年，我們都能再一起點亮新的星星，把這顆心畫得更大、更亮。\n\n愛你。（這段之後換成你自己的話）";
+const MEMORIES = [
+ {code:"PM 0128",title:"你最安心的承諾",media:{type:"image",src:"media/s01.jpg"},text:"你在我們剛開始深聊後\n就給了我這句話\n我一直記在心中\n你怎麼願意為一個朋友付出這麼多\n你好偉大也好溫柔\n我也不要讓你一個人難過\n我們要一直陪著對方到永遠"},
+ {code:"αβγ",title:"我們常一起看的那片星空",media:{type:"image",src:"media/s02.jpg"},text:"你還記得這片星空嗎\n這是我暑訓拍的銀河\n也是我們第一次相隔數百公里\n又在星空下相聚的證明\n這張照片我在你生日前反反覆覆修了好多次\n因為我想讓他是最完美的樣子\n\n但不論它是什麼樣子\n我們的回憶常常與星空有關\n也是我們聚在一起時\n最放鬆的心之所向\n我也感覺 我們的回憶是被星空給串起來的"},
+ {code:"FUKD 01",title:"best four of us & with you",media:{type:"image",src:"media/s03.jpg"},text:"在剛開學時 我們四個就成為了最好的朋友\n我也在我們之中 幸運的找到了你\n很開心我們在開學就有這種奇妙的緣分\n因為我們朋友之間的相處\n讓我們的距離越來越近\n這是屬於我們第一次的奇異果節\n後面的情侶真的有點礙眼（？\n明年換我們去閃他們！"},
+ {code:"α DNA",title:"認真又帥氣的你",media:{type:"image",src:"media/s04.jpg"},text:"這是我們第一次主辦小觀\n也是你第一次的儀器教學\n你做的超級好的\n尤其當出現時間不夠的狀況時\n你還能快速應對\n你真的好棒好厲害\n\n而且你用儀器的時候真的好帥\n你好專業也好厲害\n之後繼續教我怎麼用望遠鏡好嗎\n我們以後買一台望遠鏡一起去看星星！"},
+ {code:"HB 0406",title:"「我不想承認我可能喜歡你」",media:{type:"video",mute:true,keepMusic:true,src:"media/s05.mp4"},text:"好詭異喔 怎麼有個晚上充滿著真性情\n那天我的心臟真的跳得超快\n現在回去看 這怎麼可能不是告白\n你真的好可愛 連喜歡我都不敢說出口\n為自己的狀況好好考量的你很棒喔\n我不會離開你 我會一直陪著你的小朋友\n我愛你寶貝 我們要一起開開心心 不要害怕好嗎"},
+ {code:"β DNA",title:"連小朋友都喜歡溫柔的你",media:{type:"image",src:"media/s06.jpg"},text:"這應該是這裡面最早的照片\n高一埤塘學時我們去了國小報告\n最後要走的時候\n好多小朋友把你圍住要跟你PK冷笑話\n你的溫柔連小朋友都能感覺到\n看到他們主動靠近你\n還有你耐心陪他們的樣子\n覺得你好帥也好厲害\n你不論對陌生人還是親近的人\n都是一樣的溫柔"},
+ {code:"BS 9999",title:"被嚇到了好可愛",media:{type:"video",src:"media/s07.mp4"},text:"你常常躲在暗處嚇人\n偏偏你男朋友特別不容易被嚇到\n怎麼辦啦～～\n\n每次努力嚇我的你都好可愛\n你有時候還會被我反嚇\n雖然你都氣我\n但你好可愛 對不起我還是要繼續嚇你嘻嘻"},
+ {code:"HT 0531",title:"小皮筋乁",media:{type:"image",src:"media/s08.jpg"},text:"在你給我髮圈的時候\n我終於意識到\n我也跟其他在交往的人一樣\n有女朋友了\n真的好幸福也好開心\n那天我們還走了操場\n邊走在操場邊看星星\n還依依不捨的分開\n想到當初的我們就覺得好可愛"},
+ {code:"DAC 200",title:"200天快樂樂",media:{type:"video",src:"media/s09.mp4"},text:"我們在一起200天\n你好用心的做了影片給我\n還偷偷錄我的通知\n這麼喜歡我說喜歡你\n以後多說點ㄏㄠˇㄇㄚ\n\n謝謝你在這麼有紀念意義的一天\n給了我好完美的驚喜\n我很喜歡 你最好了\n跟你在一起是最幸福的了\n我也要用驚喜驚艷你！"},
+ {code:"γ DNA",title:"包得緊緊 但還是可愛的你",media:{type:"image",src:"media/s10.jpg"},text:"你那天一直說要當小三\n所以把自己包得緊緊的\n但是你這樣好可愛\n而且你戴帽子真的好帥 ///w///"},
+ {code:"SL 0422",title:"被告白了><",media:{type:"image",src:"media/s11.jpg"},text:"林以蓎第一次告白欸\n好開心 謝謝你喜歡我"},
+ {code:"WR 0723",title:"你挑給我 想告訴我的話",media:{type:"image",src:"media/s12.jpg"},text:"這是在我第一次帶你出去玩時\n你在咖啡廳挑給我的兩個小卡\n你說 上面的話是你想送給我的\n謝謝你在每段我受到挫折的時候\n都還在持續給我安慰跟信心\n\n你也做得很棒喔\n很多時候你也會委屈 你也會難過\n這時候要記得我一直都在\n我愛你 你是最棒的 林以蓎"},
+ {code:"δ DNA",title:"在日常中出現的可愛小動作",media:{type:"image",src:"media/s13.jpg"},text:"跟你待在一起時\n都能一直因為你的一些小動作\n無數次感覺到你好可愛\n好喜歡你在我面前就像小朋友一樣\n快樂自在的過著你想要的生活\n很高興你能這麼棒ㄛ"},
+ {code:"ER 0116",title:"第一次密室",media:{type:"image",src:"media/s14.jpg"},text:"這是我們第一次一起玩密室\n在過程中我們一直待在一起\n就算只是在解謎我也覺得好開心\n能讓你體驗我從前覺得有趣的事物\n並且讓你也喜歡上它\n我真的很開心也很欣慰\n之後還要玩更多密室ㄛ"},
+ {code:"ε DNA",title:"活潑的林以蓎",media:{type:"image",src:"media/s15.jpg"},text:"（委屈一下騰緯（？））\n我最喜歡你開朗活潑的樣子\n你自信、開心地展現自己\n是我一直想看到的樣子\n過去的你可能沒辦法一直保持快樂\n希望在遇到我之後\n能讓你一直快樂下去\n一直這麼的可愛開心"},
+ {code:"10 SKW",title:"高一寒假重病在身的我",media:{type:"image",src:"media/s16.jpg"},text:"那段時間\n你不只陪伴我度過最難熬的一次程式營\n還在後續我感冒不舒服的時候\n繼續陪著我 關心我\n那是我第一次有被照顧到的感覺\n也是我對你更心動的時刻\n每次上課跟生病休息時\n還有在日本看到有趣的事物時\n想到的都是你"},
+ {code:"PT 971222",title:"你說你喜歡比你高的男生",media:{type:"image",src:"media/s17.jpg"},text:"還好我長得高了一點\n足夠讓你喜歡我\n這應該是我們最親密的合照了\n謝謝你讓我們有機會記錄下這些青春的瞬間\n我愛你"},
+ {code:"DAC 100",title:"手很痠的100天",media:{type:"image",src:"media/s18.jpg"},text:"我們在一起的100天\n我因為不會準備驚喜\n只好帶你回顧了我們在一起之前的我的想法\n我寫著七千多字寫到我手快爆了\n結果這次還是死線\n—————————\n我一直想像你一樣\n準備好酷好用心的驚喜給你\n希望這次一點點的小變化你會喜歡"},
+ {code:"ζ DNA",title:"對小動物都很溫柔的你",media:{type:"image",src:"media/s19.jpg"},text:"不論是對小狗還是小貓\n你都給了他們好好的照顧還有關心\n尤其有次你跟我說你跟貓貓的對話時\n我都被你的溫柔感動到了\n在溫柔的同時 你也有很可愛的一面"},
+ {code:"BV 01011231",title:"你的背影一直是我依賴的存在",media:{type:"image",src:"media/s20.jpg"},text:"從以前到現在，我都感覺我在追隨著你前進\n是你帶著我開始努力\n是你讓我學會愛人\n也是你在我遇到困難時\n站在我身前保護我\n不讓我被排山倒海的情緒淹沒\n希望我也能成為跟你一樣\n如靠山一般的存在"}
+];
+/* 背景音樂（內嵌 mp3，原始音量） */
+const MUSIC_SRC = "media/bgm.mp3";
+/* ====================================================== */
+
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d"),sky=$("sky"),modal=$("modal"),media=$("media"),fin=$("finale");
+const KEY="star-gift-lit-heart";
+let lit=[],W,H,bg=[],P=[],U=1,CX=0,CY=0;
+try{lit=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){lit=[]}
+const N=MEMORIES.length;
+
+/* 愛心排列：星星沿著愛心曲線平均分布 */
+function heart(t){return{x:16*Math.pow(Math.sin(t),3),y:13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)}}
+function layout(){
+ const top=88,bottom=140,availH=Math.max(200,innerHeight-top-bottom);
+ U=Math.min((innerWidth-56)/32,availH/29);CX=innerWidth/2;CY=top+availH/2;
+ P=MEMORIES.map((m,i)=>{const h=heart(2*Math.PI*i/N);return{x:CX+h.x*U,y:CY-(h.y+2.5)*U}});
+ // 中間文字區
+ const fy=CY-4*U,fw=19*U,fh=14.5*U;
+ Object.assign(fin.style,{left:(CX-fw/2)+"px",top:(fy-fh/2)+"px",width:fw+"px",height:fh+"px"});
+ fitText()}
+function fitText(){const p=fin.querySelector("p");let s=Math.min(17,U*1.5);p.style.fontSize=s+"px";
+ while(p.scrollHeight>fin.clientHeight&&s>11){s-=.5;p.style.fontSize=s+"px"}
+ fin.classList.toggle("scroll",p.scrollHeight>fin.clientHeight+2)}
+function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+ bg=Array.from({length:230},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.3,s:.5+Math.random()*1.5}));
+ layout();place()}
+function place(){sky.innerHTML="";lit.forEach(i=>addStar(i,false))}
+function addStar(i,born){const p=P[i],b=document.createElement("button");b.className="star"+(born?" born":"");
+ b.style.left=p.x+"px";b.style.top=p.y+"px";const sp=document.createElement("span");sp.textContent=MEMORIES[i].code;b.appendChild(sp);
+ b.setAttribute("aria-label",MEMORIES[i].title);b.onclick=()=>openM(i);sky.appendChild(b);setTimeout(()=>b.classList.add("lab"),born?1500:50)}
+
+function draw(ts){const t=ts/1000,d=devicePixelRatio;ctx.clearRect(0,0,W,H);
+ bg.forEach(s=>{ctx.globalAlpha=.3+.6*Math.abs(Math.sin(t*s.s+s.p));ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r*d,0,7);ctx.fill()});
+ // 尚未點亮的位置：非常淡的小點
+ ctx.fillStyle="#9fb4ff";P.forEach((p,i)=>{if(lit.includes(i))return;ctx.globalAlpha=.14+.06*Math.sin(t*2+i);ctx.beginPath();ctx.arc(p.x*d,p.y*d,2*d,0,7);ctx.fill()});
+ // 相鄰且都已點亮的星星連線
+ ctx.globalAlpha=.55;ctx.strokeStyle="#bcd2ff";ctx.lineWidth=1.2*d;ctx.shadowColor="#9fc3ff";ctx.shadowBlur=8*d;
+ for(let i=0;i<N;i++){const j=(i+1)%N;if(lit.includes(i)&&lit.includes(j)){ctx.beginPath();ctx.moveTo(P[i].x*d,P[i].y*d);ctx.lineTo(P[j].x*d,P[j].y*d);ctx.stroke()}}
+ ctx.shadowBlur=0;ctx.globalAlpha=1;requestAnimationFrame(draw)}
+
+function openM(i){const m=MEMORIES[i];media.innerHTML="";media.style.display="";media.className="media"+(m.media&&m.media.src?" has":"");
+ if(m.media&&m.media.src){const isV=m.media.type==="video",e=document.createElement(isV?"video":"img");
+  if(isV){e.controls=true;e.playsInline=true;e.preload="metadata";e.muted=!!m.media.mute;e.onplay=()=>{if(m.media.keepMusic)return;try{bgm.pause()}catch(x){}};
+   e.onerror=()=>{if(e._b||!m.media.src.startsWith("data:"))return;e._b=1;try{const bin=atob(m.media.src.split(",")[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);e.src=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}catch(x){}}}else e.alt=m.title;
+  e.src=m.media.src;media.appendChild(e)}
+ else media.textContent="📷 這裡放照片或影片";
+ $("mtitle").textContent=m.title;$("mtext").textContent=m.text;$("closeBtn").textContent="收下這顆星";modal.classList.add("on")}
+function openFinale(){media.style.display="none";$("mtitle").textContent="給你";$("mtext").textContent=FINALE;$("closeBtn").textContent="收進心裡";modal.classList.add("on")}
+$("closeBtn").onclick=()=>{modal.classList.remove("on");const vs=media.querySelectorAll("video");if(vs.length){vs.forEach(v=>v.pause());if(musicOn&&started)bgm.play().catch(()=>{})}};
+fin.onclick=()=>{if(fin.classList.contains("on"))openFinale()};
+function check(){document.body.classList.toggle("done",lit.length===N);if(lit.length===N){fin.querySelector("p").textContent=FINALE;fitText();fin.classList.add("on")}else fin.classList.remove("on")}
+function submit(){const N_=s=>s.replace(/\s+/g,"").toLowerCase();const v=N_($("code").value);if(!v)return;
+ const i=MEMORIES.findIndex(m=>N_(m.code)===v||N_(m.title)===v);
+ if(i<0){$("msg").textContent="這個名字好像還沒有星星，再確認一下吧";return}
+ $("code").value="";
+ if(lit.includes(i)){$("msg").textContent="這顆星已經在天上囉，點點看它吧";openM(i);return}
+ lit.push(i);try{localStorage.setItem(KEY,JSON.stringify(lit))}catch(e){}
+ $("msg").textContent="✦ 一顆新的星星掛上天空了";addStar(i,true);check();openM(i)}
+$("go").onclick=submit;$("code").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+
+/* 背景音樂：第一次點擊畫面後開始播放，原始音量 */
+const bgm=new Audio();bgm.loop=true;bgm.volume=1;bgm.src=MUSIC_SRC;
+let musicOn=true,started=false;const mb=$("mute");mb.style.display="block";
+function startMusic(){if(started)return;started=true;bgm.volume=1;if(musicOn)bgm.play().catch(()=>{started=false})}
+addEventListener("pointerdown",startMusic);addEventListener("keydown",startMusic);
+mb.onclick=e=>{e.stopPropagation();musicOn=!musicOn;mb.style.opacity=musicOn?1:.4;if(musicOn){bgm.volume=1;bgm.play().catch(()=>{});started=true}else bgm.pause()};
+bgm.onerror=()=>{if(bgm._b)return;try{const bin=atob(MUSIC_SRC.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);bgm._b=1;bgm.src=URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));if(musicOn&&started)bgm.play().catch(()=>{})}catch(e){}};
+
+/* 重整按鈕：按兩下確認，清空所有已點亮的星星，回到全新的天空 */
+const rb=$("reset");let rt=null;
+rb.onclick=e=>{e.stopPropagation();
+ if(!rt){rb.textContent="再按一次，清空星空";rt=setTimeout(()=>{rb.textContent="↻";rt=null},3000);return}
+ clearTimeout(rt);rt=null;rb.textContent="↻";
+ lit=[];try{localStorage.removeItem(KEY)}catch(err){}
+ modal.classList.remove("on");$("code").value="";$("msg").textContent="";place();check()};
+addEventListener("resize",()=>{resize()});resize();check();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
