@@ -42,7 +42,8 @@ button.go{padding:12px 20px;border-radius:999px;border:0;background:linear-gradi
 .close{display:block;margin:18px auto 0;padding:10px 26px;border-radius:999px;border:1px solid #5a66b8;background:none;color:var(--ink);cursor:pointer;font-size:15px}
 #finale{position:fixed;opacity:0;pointer-events:none;transition:opacity 3s;text-align:center;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #finale.on{opacity:1;pointer-events:auto;cursor:pointer}
-#finale.scroll{align-items:flex-start;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+#finale.scroll{align-items:flex-start;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 82%,transparent)}
+#finale.scroll::-webkit-scrollbar{display:none}
 #finale p{margin:0;line-height:1.7;color:#e6ebff;white-space:pre-line;text-shadow:0 0 12px #000,0 0 18px rgba(159,195,255,.5)}
 </style>
 </head>
@@ -68,7 +69,7 @@ button.go{padding:12px 20px;border-radius:999px;border:0;background:linear-gradi
  code：刮刮卡編號（不分大小寫）
  media：照片或影片網址，例如 {type:"image",src:"photo1.jpg"}；留空則顯示「放照片/影片」的框
  FINALE：20 顆全部點亮後，顯示在愛心正中間的最終祝福（約 500 字） */
-const FINALE = "生日快樂。\n\n這一整片天空，都是我們一起走過的日子。每一顆星星，都是一個我想一直記得的瞬間：有你笑得很開心的時候，也有你覺得好累、好想停下來的時候。\n\n我想告訴你，那些低潮真的都會過去。你不需要每天都很亮，也不需要一直很堅強。星星有時候被雲遮住，不代表它消失了，它只是在等天氣放晴。而我會在這裡，陪你一起抬頭等。\n\n謝謝你出現在我的生活裡，讓平凡的日子也有了值得紀念的光。我喜歡和你一起看星星，更喜歡看星星時，你眼睛裡發亮的樣子。\n\n不管之後遇到什麼，記得回到這裡看看：你被很多很多的愛包圍著，包括我。你做得已經很好了，真的。慢慢來，我一直都在。\n\n希望未來的每一年，我們都能再一起點亮新的星星，把這顆心畫得更大、更亮。\n\n愛你。（這段之後換成你自己的話）";
+const FINALE = "To 林以蓎：\n\n生日快樂 不知道你喜不喜歡這次的生日禮物\n我會想要以這樣的方式呈現\n起初是因為館青的星星\n我們在認識前 只是兩顆不知道名字的星星\n在彼此的領域發光著\n但在認識後 我們開始互相鼓勵互相照顧\n支撐著彼此繼續努力走下去\n我才慢慢喜歡上你\n也因為這樣 我想跟你說好多謝謝你\n\n你常常在我需要你的時候\n無私的照顧我陪伴我\n我不知道我對你的角色是什麼\n但沒有你 我不知道我的人生會變成什麼樣子\n是你改變了我對於生活的看法\n也是你讓我學會努力\n但也因為這樣 我常常不知道在你同樣需要照顧的時候\n我要怎麼做才能讓你變好\n所以就像你剛剛所看到的\n每顆屬於我們回憶的星\n在每段回憶裡 都有我想跟你說的話\n有可能是單純的回憶\n有可能是感謝 又或著是鼓勵的話\n在這些可能起初不知道或不存在於回憶星空中的星點裡\n暗藏著我們對彼此的感謝或安慰\n也記錄著我們許多珍貴的瞬間\n\n我們的感情 說是夜空所見證也不為過\n我們因為天文而變熟\n因為小觀 因為一起看著同片星空 有了更多聊天機會\n因為這樣 星空對我們的意義非凡\n他不只是我們的興趣 更是我們共同的歸屬\n在我想你的時候 我知道只要看著星空\n他就會幫我記得你 你可能也同時盯著這片星空看吧\n\n對了 你還記得你100天時送我的禮物嗎\n很巧的它也是星星\n我們跟星星之間 真的有種奇妙的緣分\n我會努力把它每個慢慢拆開的\n給我一點時間 慢慢品味你每句費盡心思想告訴我的話語\n\n林以蓎 謝謝你\n謝謝你接受了我好多次出遊的邀約\n謝謝你都一直肯定我讓我覺得我很棒\n謝謝你為我付出這麼多\n謝謝你給了我好多驚喜\n謝謝你為我的人生帶來好多歡樂\n謝謝你接納著我的各種小毛病\n更謝謝你願意喜歡我\n\n我喜歡你 林以蓎\n這是你跟我過的第一次生日\n可以讓我偷你一個願望嗎\n我想你的每次生日 都在你身邊\n\n我愛你 我們要永遠在一起喔\n\nYour best lover.";
 const MEMORIES = [
  {code:"PM 0128",title:"你最安心的承諾",media:{type:"image",src:"media/s01.jpg"},text:"你在我們剛開始深聊後\n就給了我這句話\n我一直記在心中\n你怎麼願意為一個朋友付出這麼多\n你好偉大也好溫柔\n我也不要讓你一個人難過\n我們要一直陪著對方到永遠"},
  {code:"αβγ",title:"我們常一起看的那片星空",media:{type:"image",src:"media/s02.jpg"},text:"你還記得這片星空嗎\n這是我暑訓拍的銀河\n也是我們第一次相隔數百公里\n又在星空下相聚的證明\n這張照片我在你生日前反反覆覆修了好多次\n因為我想讓他是最完美的樣子\n\n但不論它是什麼樣子\n我們的回憶常常與星空有關\n也是我們聚在一起時\n最放鬆的心之所向\n我也感覺 我們的回憶是被星空給串起來的"},
@@ -113,7 +114,7 @@ function layout(){
  Object.assign(fin.style,{left:(CX-fw/2)+"px",top:(fy-fh/2)+"px",width:fw+"px",height:fh+"px"});
  fitText()}
 function fitText(){const p=fin.querySelector("p");let s=Math.min(17,U*1.5);p.style.fontSize=s+"px";
- while(p.scrollHeight>fin.clientHeight&&s>11){s-=.5;p.style.fontSize=s+"px"}
+ while(p.scrollHeight>fin.clientHeight&&s>12){s-=.5;p.style.fontSize=s+"px"}
  fin.classList.toggle("scroll",p.scrollHeight>fin.clientHeight+2)}
 function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
  bg=Array.from({length:230},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.3,s:.5+Math.random()*1.5}));
@@ -142,7 +143,10 @@ function openM(i){const m=MEMORIES[i];media.innerHTML="";media.style.display="";
 function openFinale(){media.style.display="none";$("mtitle").textContent="給你";$("mtext").textContent=FINALE;$("closeBtn").textContent="收進心裡";modal.classList.add("on")}
 $("closeBtn").onclick=()=>{modal.classList.remove("on");const vs=media.querySelectorAll("video");if(vs.length){vs.forEach(v=>v.pause());if(musicOn&&started)bgm.play().catch(()=>{})}};
 fin.onclick=()=>{if(fin.classList.contains("on"))openFinale()};
-function check(){document.body.classList.toggle("done",lit.length===N);if(lit.length===N){fin.querySelector("p").textContent=FINALE;fitText();fin.classList.add("on")}else fin.classList.remove("on")}
+function startScroll(){if(fin._auto||!fin.classList.contains("scroll"))return;fin._auto=1;fin.scrollTop=0;let stop=false;
+ ["wheel","touchstart","pointerdown"].forEach(ev=>fin.addEventListener(ev,()=>{stop=true},{once:true}));
+ setTimeout(()=>{let last=0,pos=0;const step=ts=>{if(stop||!fin._auto)return;if(!last)last=ts;pos+=(ts-last)*0.014;last=ts;fin.scrollTop=pos;if(fin.scrollTop+fin.clientHeight<fin.scrollHeight-1)requestAnimationFrame(step)};requestAnimationFrame(step)},5000)}
+function check(){document.body.classList.toggle("done",lit.length===N);if(lit.length===N){fin.querySelector("p").textContent=FINALE;fitText();fin.classList.add("on");startScroll()}else{fin.classList.remove("on");fin._auto=0}}
 function submit(){const N_=s=>s.replace(/\s+/g,"").toLowerCase();const v=N_($("code").value);if(!v)return;
  const i=MEMORIES.findIndex(m=>N_(m.code)===v||N_(m.title)===v);
  if(i<0){$("msg").textContent="這個名字好像還沒有星星，再確認一下吧";return}
